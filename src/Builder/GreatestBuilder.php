@@ -17,14 +17,6 @@ use function implode;
  */
 final class GreatestBuilder extends MultiOperandFunctionBuilder
 {
-    /**
-     * Builds a SQL `MAX()` function expression from the given {@see Greatest} object.
-     *
-     * @param Greatest $expression The expression to build.
-     * @param array $params The parameters to bind.
-     *
-     * @return string The SQL `MAX()` function expression.
-     */
     protected function buildFromExpression(MultiOperandFunction $expression, array &$params): string
     {
         $builtOperands = [];

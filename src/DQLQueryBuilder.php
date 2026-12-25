@@ -33,6 +33,8 @@ use function trim;
 
 /**
  * Implements a DQL (Data Query Language) SQL statements for SQLite Server.
+ *
+ * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 final class DQLQueryBuilder extends AbstractDQLQueryBuilder
 {
@@ -42,6 +44,7 @@ final class DQLQueryBuilder extends AbstractDQLQueryBuilder
 
         $params = empty($params) ? $query->getParams() : array_merge($params, $query->getParams());
 
+        /** @var ParamsType $params */
         $clauses = [
             $this->buildSelect($query->getSelect(), $params, $query->getDistinct(), $query->getSelectOption()),
             $this->buildFrom($query->getFrom(), $params),
@@ -119,7 +122,7 @@ final class DQLQueryBuilder extends AbstractDQLQueryBuilder
 
         $result = '';
 
-        /** @psalm-var array<array-key, array{query: Query|null, all: bool}> $unions */
+        /** @var array<array-key, array{query: Query|null, all: bool}> $unions */
         foreach ($unions as $union) {
             if ($union['query'] instanceof QueryInterface) {
                 [$union['query'], $params] = $this->build($union['query'], $params);

@@ -15,8 +15,6 @@
 [![Code Coverage](https://codecov.io/gh/yiisoft/db-sqlite/branch/master/graph/badge.svg)](https://codecov.io/gh/yiisoft/db-sqlite)
 [![Mutation testing badge](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Fyiisoft%2Fdb-sqlite%2Fmaster)](https://dashboard.stryker-mutator.io/reports/github.com/yiisoft/db-sqlite/master)
 [![Static analysis](https://github.com/yiisoft/db-sqlite/actions/workflows/static.yml/badge.svg?branch=master)](https://github.com/yiisoft/db-sqlite/actions/workflows/static.yml?query=branch%3Amaster)
-[![type-coverage](https://shepherd.dev/github/yiisoft/db-sqlite/coverage.svg)](https://shepherd.dev/github/yiisoft/db-sqlite)
-[![psalm-level](https://shepherd.dev/github/yiisoft/db-sqlite/level.svg)](https://shepherd.dev/github/yiisoft/db-sqlite)
 
 SQLite driver for [Yii Database](https://github.com/yiisoft/db) is a package for working with 
 [SQLite](https://www.sqlite.org/) databases in PHP. It includes a database connection class,
