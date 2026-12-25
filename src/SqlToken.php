@@ -35,9 +35,7 @@ final class SqlToken implements ArrayAccess, Stringable
     private ?int $endOffset = null;
     private ?SqlToken $parent = null;
     /**
-     * @var array list of child tokens.
-     *
-     * @psalm-var array<int, SqlToken>
+     * @var array<int, SqlToken> list of child tokens.
      */
     private array $children = [];
 
@@ -92,10 +90,8 @@ final class SqlToken implements ArrayAccess, Stringable
      *
      * It's implicitly called when you use something like `$token[$offset] = $child;`.
      *
-     * @param mixed $offset The child token offset.
-     * @param mixed $value Token to add.
-     *
-     * @psalm-suppress MixedPropertyTypeCoercion
+     * @param int|null $offset The child token offset.
+     * @param SqlToken $value Token to add.
      */
     public function offsetSet(mixed $offset, mixed $value): void
     {

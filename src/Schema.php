@@ -30,7 +30,7 @@ use const PREG_SET_ORDER;
 /**
  * Implements the SQLite Server specific schema, supporting SQLite 3.3.0 or higher.
  *
- * @psalm-type ForeignKeyInfo = array{
+ * @phpstan-type ForeignKeyInfo = array{
  *     id:string,
  *     cid:string,
  *     seq:string,
@@ -40,23 +40,23 @@ use const PREG_SET_ORDER;
  *     on_update:ReferentialAction::*,
  *     on_delete:ReferentialAction::*
  * }
- * @psalm-type GroupedForeignKeyInfo = array<
+ * @phpstan-type GroupedForeignKeyInfo = array<
  *     string,
  *     list<ForeignKeyInfo>
  * >
- * @psalm-type IndexInfo = array{
+ * @phpstan-type IndexInfo = array{
  *     seqno:string,
  *     cid:string,
  *     name:string
  * }
- * @psalm-type IndexListInfo = array{
+ * @phpstan-type IndexListInfo = array{
  *     seq:string,
  *     name:string,
  *     unique:string,
  *     origin:string,
  *     partial:string
  * }
- * @psalm-type ColumnInfo = array{
+ * @phpstan-type ColumnInfo = array{
  *     cid:string,
  *     name:string,
  *     type:string,
@@ -114,13 +114,13 @@ final class Schema extends AbstractPdoSchema
         $result = [];
 
         $foreignKeysList = $this->getPragmaForeignKeyList($tableName);
-        /** @psalm-var GroupedForeignKeyInfo $foreignKeysList */
+        /** @var GroupedForeignKeyInfo $foreignKeysList */
         $foreignKeysList = DbArrayHelper::arrange($foreignKeysList, ['table', 'id']);
 
         foreach ($foreignKeysList as $table => $foreignKeysById) {
             /**
-             * @psalm-var GroupedForeignKeyInfo $foreignKeysById
-             * @psalm-var int $id
+             * @var GroupedForeignKeyInfo $foreignKeysById
+             * @var int $id
              */
             foreach ($foreignKeysById as $id => $foreignKey) {
                 if ($foreignKey[0]['to'] === null) {
@@ -153,7 +153,7 @@ final class Schema extends AbstractPdoSchema
             ->createCommand('PRAGMA INDEX_LIST(' . $this->db->getQuoter()->quoteValue($tableName) . ')')
             ->queryAll();
 
-        /** @psalm-var IndexListInfo[] $indexes */
+        /** @var IndexListInfo[] $indexes */
         $indexes = array_map(array_change_key_case(...), $indexList);
         $result = [];
         $hasPrimaryKey = false;
@@ -273,7 +273,7 @@ final class Schema extends AbstractPdoSchema
     }
 
     /**
-     * @psalm-param array{
+     * @param array{
      *     native_type: string,
      *     pdo_type: int,
      *     "sqlite:decl_type"?: string,
@@ -283,8 +283,6 @@ final class Schema extends AbstractPdoSchema
      *     len: int,
      *     precision: int,
      * } $metadata
-     *
-     * @psalm-suppress MoreSpecificImplementedParamType
      */
     protected function loadResultColumn(array $metadata): ?ColumnInterface
     {
@@ -319,12 +317,10 @@ final class Schema extends AbstractPdoSchema
     /**
      * Loads the column information into a {@see ColumnInterface} object.
      *
-     * @param array $info The column information.
+     * @param ColumnInfo $info The column information.
      * @param Check[] $checks
      *
      * @return ColumnInterface The column object.
-     *
-     * @psalm-param ColumnInfo $info
      */
     private function loadColumn(array $info, array $checks): ColumnInterface
     {
@@ -345,9 +341,7 @@ final class Schema extends AbstractPdoSchema
      *
      * @param string $tableName The table name.
      *
-     * @return array The table columns info.
-     *
-     * @psalm-return ColumnInfo[] $tableColumns;
+     * @return ColumnInfo[] The table columns info.
      */
     private function loadTableColumnsInfo(string $tableName): array
     {
@@ -355,12 +349,12 @@ final class Schema extends AbstractPdoSchema
             'PRAGMA TABLE_INFO(' . $this->db->getQuoter()->quoteSimpleTableName($tableName) . ')',
         )->queryAll();
 
-        /** @psalm-var ColumnInfo[] */
+        /** @var ColumnInfo[] */
         return array_map(array_change_key_case(...), $tableColumns);
     }
 
     /**
-     * @psalm-return list<ForeignKeyInfo>
+     * @return list<ForeignKeyInfo>
      */
     private function getPragmaForeignKeyList(string $tableName): array
     {
@@ -370,12 +364,12 @@ final class Schema extends AbstractPdoSchema
         $foreignKeysList = array_map(array_change_key_case(...), $foreignKeysList);
         DbArrayHelper::multisort($foreignKeysList, 'seq');
 
-        /** @psalm-var list<ForeignKeyInfo> $foreignKeysList */
+        /** @var list<ForeignKeyInfo> $foreignKeysList */
         return $foreignKeysList;
     }
 
     /**
-     * @psalm-return IndexInfo[]
+     * @return IndexInfo[]
      */
     private function getPragmaIndexInfo(string $name): array
     {
@@ -385,14 +379,17 @@ final class Schema extends AbstractPdoSchema
         $column = array_map(array_change_key_case(...), $column);
         DbArrayHelper::multisort($column, 'seqno');
 
-        /** @psalm-var IndexInfo[] $column */
+        /** @var IndexInfo[] $column */
         return $column;
     }
 
+    /**
+     * @return string[]
+     */
     private function getJsonColumns(TableSchemaInterface $table): array
     {
         $result = [];
-        /** @psalm-var Check[] $checks */
+        /** @var Check[] $checks */
         $checks = $this->getTableChecks($table->getFullName());
         $regexp = '/\bjson_valid\(\s*["`\[]?(.+?)["`\]]?\s*\)/i';
 
@@ -410,7 +407,7 @@ final class Schema extends AbstractPdoSchema
     /**
      * @param Check[] $checks
      *
-     * @psalm-return list<string>|null
+     * @return list<string>|null
      */
     private function tryGetEnumValuesFromCheck(string $name, array $checks): ?array
     {

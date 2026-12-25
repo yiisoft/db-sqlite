@@ -20,7 +20,7 @@ final class Driver extends AbstractPdoDriver
     {
         $this->attributes += [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION];
 
-        if (PHP_VERSION_ID >= 80100) {
+        if (PHP_VERSION_ID >= 80100) { // @phpstan-ignore greaterOrEqual.alwaysTrue
             $this->attributes += [PDO::ATTR_STRINGIFY_FETCHES => true];
         }
 
