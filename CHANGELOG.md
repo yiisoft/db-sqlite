@@ -1,5 +1,9 @@
 # SQLite driver for Yii Database Change Log
 
+## 2.1.1 under development
+
+- no changes in this release.
+
 ## 2.1.0 December 26, 2026
 
 - New #432: Add SQLite implementation of `UuidValue` expression (@KalimeroMK)
