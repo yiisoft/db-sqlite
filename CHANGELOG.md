@@ -2,7 +2,7 @@
 
 ## 2.1.1 under development
 
-- no changes in this release.
+- Enh #440: Remove redundant PHP version check in `Driver::createConnection()` (@vjik)
 
 ## 2.1.0 December 26, 2026
 

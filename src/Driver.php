@@ -7,8 +7,6 @@ namespace Yiisoft\Db\Sqlite;
 use PDO;
 use Yiisoft\Db\Driver\Pdo\AbstractPdoDriver;
 
-use const PHP_VERSION_ID;
-
 /**
  * Implements the SQLite Server driver based on the PDO (PHP Data Objects) extension.
  *
@@ -18,11 +16,10 @@ final class Driver extends AbstractPdoDriver
 {
     public function createConnection(): PDO
     {
-        $this->attributes += [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION];
-
-        if (PHP_VERSION_ID >= 80100) { // @phpstan-ignore greaterOrEqual.alwaysTrue
-            $this->attributes += [PDO::ATTR_STRINGIFY_FETCHES => true];
-        }
+        $this->attributes += [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_STRINGIFY_FETCHES => true,
+        ];
 
         return parent::createConnection();
     }
