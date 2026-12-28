@@ -1,5 +1,10 @@
 # SQLite driver for Yii Database Change Log
 
+## 3.0.0 under development
+
+- Chg #1175: Remove `Schema::getSchemaDefaultValues()`, following its removal from
+  `Yiisoft\Db\Constraint\ConstraintSchemaInterface` (@KalimeroMK)
+
 ## 2.1.1 under development
 
 - Enh #440: Remove redundant PHP version check in `Driver::createConnection()` (@vjik)
