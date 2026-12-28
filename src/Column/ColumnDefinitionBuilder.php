@@ -78,7 +78,6 @@ final class ColumnDefinitionBuilder extends AbstractColumnDefinitionBuilder
 
     protected function getDbType(ColumnInterface $column): string
     {
-        /** @psalm-suppress DocblockTypeContradiction */
         return $column->getDbType() ?? match ($column->getType()) {
             ColumnType::BOOLEAN => 'boolean',
             ColumnType::BIT => 'bit',

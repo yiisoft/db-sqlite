@@ -44,27 +44,17 @@ abstract class AbstractTokenizer
     protected int $offset = 0;
 
     /**
-     * @var SplStack Of active tokens.
-     *
-     * @psalm-var SplStack<SqlToken>
-     *
-     * @psalm-suppress PropertyNotSetInConstructor
+     * @var SplStack<SqlToken> Of active tokens.
      */
     private SplStack $tokenStack;
 
     /**
-     * @var array|SqlToken Active token. It's usually a top of the token stack.
-     *
-     * @psalm-var SqlToken|SqlToken[]
-     *
-     * @psalm-suppress PropertyNotSetInConstructor
+     * @var SqlToken|SqlToken[] Active token. It's usually a top of the token stack.
      */
     private array|SqlToken $currentToken;
 
     /**
-     * @var array Cached substrings.
-     *
-     * @psalm-var string[]
+     * @var string[] Cached substrings.
      */
     private array $substrings = [];
 
@@ -81,8 +71,6 @@ abstract class AbstractTokenizer
      * @throws InvalidArgumentException If the SQL code is invalid.
      *
      * @return SqlToken Code type token.
-     *
-     * @psalm-suppress MixedPropertyTypeCoercion
      */
     public function tokenize(): SqlToken
     {
@@ -98,7 +86,7 @@ abstract class AbstractTokenizer
 
         $token[] = (new SqlToken())->type(SqlToken::TYPE_STATEMENT);
 
-        $this->tokenStack->push($token[0]);
+        $this->tokenStack->push($token[0]); // @phpstan-ignore argument.type
         $this->currentToken = $this->tokenStack->top();
         $length = 0;
 
@@ -110,7 +98,6 @@ abstract class AbstractTokenizer
                 continue;
             }
 
-            /** @psalm-suppress ConflictingReferenceConstraint */
             if ($this->tokenizeOperator($length) || $this->tokenizeDelimitedString($length)) {
                 $this->advance($length);
 
@@ -210,14 +197,12 @@ abstract class AbstractTokenizer
     /**
      * Returns whether the longest common prefix equals to the SQL code of the same length at the current offset.
      *
-     * @param array $with Strings to test. The method `will` change this parameter to speed up lookups.
+     * @param string[] $with Strings to test. The method `will` change this parameter to speed up lookups.
      * @param bool $caseSensitive Whether to perform a case-sensitive comparison.
      * @param int $length Length of the matched string.
      * @param string|null $content Matched string.
      *
      * @return bool Whether there is a match.
-     *
-     * @psalm-param array<array-key, string> $with
      */
     protected function startsWithAnyLongest(
         array $with,
@@ -241,7 +226,7 @@ abstract class AbstractTokenizer
             $with = $map;
         }
 
-        /** @psalm-var array<int, array> $with */
+        /** @var array<int, array<string, true>> $with */
         foreach ($with as $testLength => $testValues) {
             $content = $this->substring($testLength, $caseSensitive);
 
@@ -265,9 +250,7 @@ abstract class AbstractTokenizer
      */
     protected function substring(int $length, bool $caseSensitive = true, ?int $offset = null): string
     {
-        if ($offset === null) {
-            $offset = $this->offset;
-        }
+        $offset ??= $this->offset;
 
         if ($offset + $length > $this->length) {
             return '';
@@ -275,9 +258,7 @@ abstract class AbstractTokenizer
 
         $cacheKey = $offset . ',' . $length;
 
-        if (!isset($this->substrings[$cacheKey . ',1'])) {
-            $this->substrings[$cacheKey . ',1'] = mb_substr($this->sql, $offset, $length, 'UTF-8');
-        }
+        $this->substrings[$cacheKey . ',1'] ??= mb_substr($this->sql, $offset, $length, 'UTF-8');
 
         if (!$caseSensitive && !isset($this->substrings[$cacheKey . ',0'])) {
             $this->substrings[$cacheKey . ',0'] = mb_strtoupper($this->substrings[$cacheKey . ',1'], 'UTF-8');
@@ -296,9 +277,7 @@ abstract class AbstractTokenizer
      */
     protected function indexAfter(string $string, ?int $offset = null): int
     {
-        if ($offset === null) {
-            $offset = $this->offset;
-        }
+        $offset ??= $this->offset;
 
         if ($offset + mb_strlen($string, 'UTF-8') > $this->length) {
             return $this->length;

@@ -78,7 +78,6 @@ final class DMLQueryBuilder extends AbstractDMLQueryBuilder
         }
 
         $quotedUniqueNames = array_map($this->quoter->quoteColumnName(...), $uniqueNames);
-        /** @psalm-suppress PossiblyInvalidArgument */
         $updates = $this->prepareUpsertSets($table, $updateColumns, $updateNames, $params);
 
         return $insertSql
@@ -114,19 +113,16 @@ final class DMLQueryBuilder extends AbstractDMLQueryBuilder
 
     private function getDummyColumn(string $table): string
     {
-        /** @psalm-suppress PossiblyNullReference */
-        $columns = $this->schema->getTableSchema($table)->getColumns();
+        $columns = $this->schema->getTableSchema($table)->getColumns(); // @phpstan-ignore method.nonObject
 
         foreach ($columns as $column) {
             if ($column->isPrimaryKey() || $column->isUnique()) {
                 continue;
             }
 
-            /** @psalm-suppress PossiblyNullArgument */
-            return $this->quoter->quoteColumnName($column->getName());
+            return $this->quoter->quoteColumnName($column->getName()); // @phpstan-ignore argument.type
         }
 
-        /** @psalm-suppress PossiblyNullArgument, PossiblyFalseReference */
-        return $this->quoter->quoteColumnName(end($columns)->getName());
+        return $this->quoter->quoteColumnName(end($columns)->getName()); // @phpstan-ignore method.nonObject, argument.type
     }
 }

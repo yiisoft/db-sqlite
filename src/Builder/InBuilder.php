@@ -18,11 +18,15 @@ use function str_contains;
 
 /**
  * Build an object of {@see In} into SQL expressions for SQLite Server.
+ *
+ * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 final class InBuilder extends \Yiisoft\Db\QueryBuilder\Condition\Builder\InBuilder
 {
     /**
      * Builds SQL for IN condition.
+     *
+     * @param ParamsType $params
      *
      * @throws Exception
      * @throws InvalidArgumentException
@@ -45,6 +49,9 @@ final class InBuilder extends \Yiisoft\Db\QueryBuilder\Condition\Builder\InBuild
     /**
      * Builds SQL for IN condition.
      *
+     * @param iterable<array<string, mixed>>|Iterator<array-key, array<string, mixed>> $values
+     * @param ParamsType $params
+     *
      * @throws Exception
      * @throws InvalidArgumentException
      * @throws InvalidConfigException
@@ -58,7 +65,7 @@ final class InBuilder extends \Yiisoft\Db\QueryBuilder\Condition\Builder\InBuild
     ): string {
         $quotedColumns = [];
 
-        /** @psalm-var string[] $columns */
+        /** @var string[] $columns */
         foreach ($columns as $i => $column) {
             if ($column instanceof ExpressionInterface) {
                 $quotedColumns[$i] = $this->queryBuilder->buildExpression($column);
@@ -70,7 +77,7 @@ final class InBuilder extends \Yiisoft\Db\QueryBuilder\Condition\Builder\InBuild
 
         $vss = [];
 
-        /** @psalm-var string[][] $values */
+        /** @var string[][] $values */
         foreach ($values as $value) {
             $vs = [];
             foreach ($columns as $i => $column) {

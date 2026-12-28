@@ -9,6 +9,7 @@ use Yiisoft\Db\Expression\ExpressionInterface;
 use Yiisoft\Db\Expression\Function\ArrayMerge;
 use Yiisoft\Db\Expression\Function\Greatest;
 use Yiisoft\Db\Expression\Function\Least;
+use Yiisoft\Db\Expression\Value\UuidValue;
 use Yiisoft\Db\Query\Query;
 use Yiisoft\Db\Query\QueryInterface;
 use Yiisoft\Db\QueryBuilder\AbstractDQLQueryBuilder;
@@ -23,6 +24,7 @@ use Yiisoft\Db\Sqlite\Builder\InBuilder;
 use Yiisoft\Db\Sqlite\Builder\JsonOverlapsBuilder;
 use Yiisoft\Db\Sqlite\Builder\LeastBuilder;
 use Yiisoft\Db\Sqlite\Builder\LikeBuilder;
+use Yiisoft\Db\Sqlite\Builder\UuidValueBuilder;
 
 use function array_filter;
 use function array_merge;
@@ -31,6 +33,8 @@ use function trim;
 
 /**
  * Implements a DQL (Data Query Language) SQL statements for SQLite Server.
+ *
+ * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 final class DQLQueryBuilder extends AbstractDQLQueryBuilder
 {
@@ -40,6 +44,7 @@ final class DQLQueryBuilder extends AbstractDQLQueryBuilder
 
         $params = empty($params) ? $query->getParams() : array_merge($params, $query->getParams());
 
+        /** @var ParamsType $params */
         $clauses = [
             $this->buildSelect($query->getSelect(), $params, $query->getDistinct(), $query->getSelectOption()),
             $this->buildFrom($query->getFrom(), $params),
@@ -117,7 +122,7 @@ final class DQLQueryBuilder extends AbstractDQLQueryBuilder
 
         $result = '';
 
-        /** @psalm-var array<array-key, array{query: Query|null, all: bool}> $unions */
+        /** @var array<array-key, array{query: Query|null, all: bool}> $unions */
         foreach ($unions as $union) {
             if ($union['query'] instanceof QueryInterface) {
                 [$union['query'], $params] = $this->build($union['query'], $params);
@@ -141,6 +146,7 @@ final class DQLQueryBuilder extends AbstractDQLQueryBuilder
             ArrayMerge::class => ArrayMergeBuilder::class,
             Greatest::class => GreatestBuilder::class,
             Least::class => LeastBuilder::class,
+            UuidValue::class => UuidValueBuilder::class,
         ];
     }
 }

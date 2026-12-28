@@ -5,12 +5,19 @@
 - Chg #1175: Remove `Schema::getSchemaDefaultValues()`, following its removal from
   `Yiisoft\Db\Constraint\ConstraintSchemaInterface` (@KalimeroMK)
 
-## 2.0.1 under development
+## 2.1.1 under development
 
-- Bug #413: Fix "GROUP BY" builder ignoring parameters (@vjik)
+- Enh #440: Remove redundant PHP version check in `Driver::createConnection()` (@vjik)
+
+## 2.1.0 December 26, 2026
+
+- New #432: Add SQLite implementation of `UuidValue` expression (@KalimeroMK)
+- Chg #438: Replace Psalm with PHPStan (@vjik)
 - Enh #414: Explicitly import classes and constants in "use" section (@mspirkov)
 - Enh #415: Remove unnecessary files from Composer package (@mspirkov)
 - Enh #416: Add `ext-pdo_sqlite` to `require` section of `composer.json` (@Tigrov)
+- Enh #439: Add PHP 8.6 support (@vjik)
+- Bug #413: Fix "GROUP BY" builder ignoring parameters (@vjik)
 
 ## 2.0.0 December 05, 2025
 

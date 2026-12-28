@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiisoft\Db\Sqlite\Tests;
 
 use Closure;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use Yiisoft\Db\Constant\DataType;
@@ -15,6 +16,7 @@ use Yiisoft\Db\Expression\Expression;
 use Yiisoft\Db\Expression\ExpressionInterface;
 use Yiisoft\Db\Expression\Function\ArrayMerge;
 use Yiisoft\Db\Expression\Value\Param;
+use Yiisoft\Db\Expression\Value\Identifier;
 use Yiisoft\Db\Query\Query;
 use Yiisoft\Db\Query\QueryInterface;
 use Yiisoft\Db\Query\WithQuery;
@@ -809,5 +811,45 @@ final class QueryBuilderTest extends CommonQueryBuilderTest
         $result = $db->select($arrayMerge)->scalar();
 
         $this->assertEquals('[1,2,3,4,5,6,7,9,10]', $result);
+    }
+
+    public static function dataBuildIdentifier(): iterable
+    {
+        yield ['name', '"name"'];
+        yield ['t.name', '"t"."name"'];
+        yield ['s.t.name', '"s"."t"."name"'];
+        yield [['t', 'na.me'], '"t"."na.me"'];
+        yield ['LOWER(name)', '"LOWER(name)"'];
+        yield ['*', '"*"'];
+        yield ['arr[1]', '"arr[1]"'];
+        yield ['a"b', '"a""b"'];
+        yield ['"a" DESC; DROP TABLE t; --', '"""a"" DESC; DROP TABLE t; --"'];
+    }
+
+    #[DataProvider('dataBuildIdentifier')]
+    public function testBuildIdentifier(string|array $name, string $expected): void
+    {
+        $qb = $this->getSharedConnection()->getQueryBuilder();
+
+        $this->assertSame($expected, $qb->buildExpression(new Identifier($name)));
+    }
+
+    public static function dataBuildIdentifierWithQuoteSqlSequences(): iterable
+    {
+        yield ['[[name]]', '"[[name]]"'];
+        yield ['{{%t}}.name', '"{{%t}}"."name"'];
+    }
+
+    #[DataProvider('dataBuildIdentifierWithQuoteSqlSequences')]
+    public function testBuildIdentifierWithQuoteSqlSequences(string|array $name, string $expected): void
+    {
+        $qb = $this->getSharedConnection()->getQueryBuilder();
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            'Identifier ' . $expected . ' must not contain sequences processed by '
+            . '"Yiisoft\\Db\\Schema\\QuoterInterface::quoteSql()", such as "[[...]]" or "{{...}}".',
+        );
+        $qb->buildExpression(new Identifier($name));
     }
 }

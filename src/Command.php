@@ -8,6 +8,7 @@ use Throwable;
 use Yiisoft\Db\Driver\Pdo\AbstractPdoCommand;
 use Yiisoft\Db\Exception\Exception;
 use InvalidArgumentException;
+use Yiisoft\Db\Expression\Value\Param;
 
 use function array_pop;
 use function count;
@@ -30,7 +31,7 @@ final class Command extends AbstractPdoCommand
         SELECT name FROM pragma_database_list;
         SQL;
 
-        return $this->setSql($sql)->queryColumn();
+        return $this->setSql($sql)->queryColumn(); // @phpstan-ignore return.type
     }
 
     /**
@@ -113,12 +114,12 @@ final class Command extends AbstractPdoCommand
      * statement.
      *
      * @param string $sql SQL to split.
+     * @param Param[] $params
      *
      * @throws InvalidArgumentException
      *
-     * @return array|false List of SQL statements or `false` if there's a single statement.
-     *
-     * @psalm-return false|list<array{0: string, 1: array}>
+     * @return false|list<array{0: string, 1: Param[]}>
+     * List of SQL statements or `false` if there's a single statement.
      */
     private function splitStatements(string $sql, array $params): array|false
     {
@@ -147,6 +148,10 @@ final class Command extends AbstractPdoCommand
 
     /**
      * Returns named bindings used in the specified statement token.
+     *
+     * @param Param[] $params
+     *
+     * @return Param[]
      */
     private function extractUsedParams(SqlToken $statement, array $params): array
     {
